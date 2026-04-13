@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Order Service</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <h1>Order Service UI</h1>
+  <div class="box">
+    <h2>Создать заказ</h2>
+    <label>Customer ID<br><input id="customer_id" placeholder="cust1"></label>
+    <label>Item Name<br><input id="item_name" placeholder="Book"></label>
+    <label>Amount (cents)<br><input id="amount" placeholder="5000"></label>
+    <button onclick="createOrder()">Создать заказ</button>
+  </div>
+  <div class="box">
+    <h2>Получить заказ</h2>
+    <label>Order ID<br><input id="query_id"></label>
+    <button onclick="getOrder()">Получить</button>
+  </div>
+  <div class="box">
+    <h2>Ответ сервера</h2>
+    <textarea id="output" readonly></textarea>
+  </div>
+  <script>
+    async function createOrder() {
+      const data = {
+        customer_id: document.getElementById('customer_id').value,
+        item_name: document.getElementById('item_name').value,
+        amount: parseInt(document.getElementById('amount').value, 10)
+      };
+      const headers = { 'Content-Type': 'application/json' };
+      const resp = await fetch('/orders', { method: 'POST', headers, body: JSON.stringify(data) });
+      const body = await resp.text();
+      document.getElementById('output').value = 'STATUS: ' + resp.status + '\n\n' + body;
+    }
+
+    async function getOrder() {
+      const id = document.getElementById('query_id').value;
+      if (!id) return;
+      const resp = await fetch('/orders/' + encodeURIComponent(id));
+      const body = await resp.text();
+      document.getElementById('output').value = 'STATUS: ' + resp.status + '\n\n' + body;
+    }
+  </script>
+</body>
+</html>
